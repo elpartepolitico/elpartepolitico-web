@@ -1,5 +1,14 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GIVkg5gx5JcPB/pswy2HScvm9TziXAuRWvtyK8nrf7Q=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style></head><body>
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GIVkg5gx5JcPB/pswy2HScvm9TziXAuRWvtyK8nrf7Q=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-sy2Acnih64HtkKqceYpxNtmhq1r98feE4gqhlDDyLZ4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:8px;margin:6px 0 14px;padding:10px 18px;border:2px solid currentColor;border-radius:999px;background:none;color:inherit;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.comp::before{content:"↗";font-size:17px}
+.comp-capa{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.comp-caja{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(360px,100%);max-height:100%}
+.comp-caja img{min-height:0;max-height:70vh;max-width:100%;align-self:center;border:1px solid #3C3935;border-radius:14px}
+.comp-si,.comp-no{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:999px;font:700 17px "Space Grotesk",system-ui,sans-serif;cursor:pointer}
+.comp-si{background:#F4CB45;color:#131211;border:0}
+.comp-no{background:none;color:#F3F0EB;border:1px solid #6b665e}
+@media print{.comp{display:none}}</style>
+</head><body>
 <title>El Parte Político</title>
 <meta name="description" content="Diario de política española explicado y contrastado. Sin opiniones. Redactado con IA.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,400&display=swap">
@@ -1130,4 +1139,116 @@ footer b{color:var(--ink)}
 })();
 </script>
 
+<script>
+(function(){
+'use strict';
+var W=1080,H=1920,M=96;
+var EST=[['t-h','#2DB874','#131211','✓','hecho','hechos'],['t-d','#5B9BF5','#131211','“','declaración','declaraciones'],['t-s','#FF8B2E','#131211','?','sin confirmar','sin confirmar']];
+var T='"Space Grotesk",system-ui,sans-serif', I='Inter,system-ui,sans-serif';
+var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function limpio(el){
+  if(!el) return '';
+  var c=el.cloneNode(true);
+  [].forEach.call(c.querySelectorAll('.nov,.sello,.etq,.comp,[class^="nov"]'),function(x){x.remove();});
+  return c.textContent.replace(/\s+/g,' ').trim();
+}
+function lineas(g,txt,ancho){
+  var out=[],l='';
+  txt.split(' ').forEach(function(p){
+    var n=l?l+' '+p:p;
+    if(g.measureText(n).width>ancho&&l){out.push(l);l=p;} else l=n;
+  });
+  if(l) out.push(l);
+  return out;
+}
+function datos(s){
+  var d=s.closest('article.day'), f=(d&&d.getAttribute('data-date')||'').split('-');
+  return {kick:limpio(s.querySelector('.kick')),hl:limpio(s.querySelector('.hl')),dek:limpio(s.querySelector('.dek')),
+    fecha:f.length===3?(+f[2])+' de '+MES[f[1]-1]+' de '+f[0]:'',
+    n:EST.map(function(e){return s.querySelectorAll('.blk .tag.'+e[0]).length;})};
+}
+function dibuja(o){
+  var c=document.createElement('canvas'); c.width=W; c.height=H;
+  var g=c.getContext('2d'), an=W-2*M;
+  g.fillStyle='#131211'; g.fillRect(0,0,W,H); g.textBaseline='alphabetic';
+  /* cabecera */
+  g.fillStyle='#F3F0EB'; g.font='700 44px '+T; g.fillText('EL PARTE POLÍTICO',M,230);
+  var x=M+g.measureText('EL PARTE POLÍTICO').width+22;
+  g.fillStyle='#000'; g.beginPath(); g.roundRect(x,198,150,42,21); g.fill();
+  ['#2DB874','#5B9BF5','#FF8B2E','#DB3325'].forEach(function(col,i){g.fillStyle=col;g.beginPath();g.arc(x+30+i*30,219,10,0,7);g.fill();});
+  g.fillStyle='#C2BDB4'; g.font='500 34px '+I; g.fillText(o.fecha,M,290);
+  /* seccion */
+  var y=420, sec=o.kick.split(' · ')[0].toUpperCase();
+  if(sec){ g.font='700 34px '+T; var w=g.measureText(sec).width;
+    g.save(); g.translate(M,y); g.rotate(-4*Math.PI/180); g.fillStyle='#F4CB45'; g.fillRect(0,-48,w+48,70); g.fillStyle='#131211'; g.fillText(sec,24,0); g.restore(); }
+  /* titular y entradilla: la letra baja hasta que todo quepa */
+  var t=92,hl,dk,alto;
+  for(;t>=46;t-=4){
+    g.font='700 '+t+'px '+T; hl=lineas(g,o.hl,an);
+    g.font='400 40px '+I; dk=lineas(g,o.dek,an);
+    alto=hl.length*t*1.1+50+dk.length*56;
+    if(alto<=850) break;
+  }
+  if(alto>850){ var max=Math.max(0,Math.floor((850-hl.length*t*1.1-50)/56)); if(dk.length>max){ dk=dk.slice(0,max); if(max) dk[max-1]=dk[max-1].replace(/[\s.,;:]*$/,'')+'…'; } }
+  y=520+t*0.2; g.fillStyle='#F3F0EB'; g.font='700 '+t+'px '+T;
+  hl.forEach(function(l){g.fillText(l,M,y+t*0.8); y+=t*1.1;});
+  y+=50; g.fillStyle='#C2BDB4'; g.font='400 40px '+I;
+  dk.forEach(function(l){g.fillText(l,M,y+40); y+=56;});
+  /* estados: cuantos datos de cada tipo tiene la noticia */
+  var hay=EST.map(function(e,i){return {e:e,n:o.n[i]};}).filter(function(z){return z.n;});
+  if(hay.length){
+    g.fillStyle='#C2BDB4'; g.font='500 32px '+I; g.fillText('En esta noticia',M,1448);
+    var cw=(W-(hay.length-1)*6)/hay.length;
+    hay.forEach(function(z,i){
+      var bx=i*(cw+6); g.fillStyle=z.e[1]; g.fillRect(bx,1474,cw,190);
+      g.fillStyle=z.e[2]; g.textAlign='center';
+      g.font='700 90px '+T; g.fillText(z.e[3]+' '+z.n,bx+cw/2,1575);
+      g.font='600 32px '+I; g.fillText(z.n===1?z.e[4]:z.e[5],bx+cw/2,1630);
+      g.textAlign='left';
+    });
+  }
+  g.textAlign='center';
+  g.fillStyle='#F4CB45'; g.font='700 52px '+T; g.fillText('elpartepolitico.es',W/2,1752);
+  g.fillStyle='#C2BDB4'; g.font='400 28px '+I; g.fillText('Redactado con IA · Contrastado con fuentes',W/2,1806);
+  return c;
+}
+var capa=null,foco=null;
+function cierra(){ if(!capa) return; capa.remove(); capa=null; document.documentElement.style.overflow=''; if(foco) foco.focus(); }
+function el(tag,cls,txt){var e=document.createElement(tag); if(cls) e.className=cls; if(txt) e.textContent=txt; return e;}
+function abre(sec){
+  var o=datos(sec);
+  var listo=document.fonts?Promise.all(['700 80px "Space Grotesk"','400 40px Inter','600 32px Inter'].map(function(f){return document.fonts.load(f);})).catch(function(){}):Promise.resolve();
+  listo.then(function(){
+    var url=dibuja(o).toDataURL('image/png');
+    var bin=atob(url.split(',')[1]), u=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    var nombre='el-parte-politico-'+(sec.id||'noticia')+'.png';
+    var file=new File([u],nombre,{type:'image/png'});
+    var puede=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+    cierra(); capa=el('div','comp-capa'); capa.setAttribute('role','dialog'); capa.setAttribute('aria-modal','true'); capa.setAttribute('aria-label','Compartir noticia');
+    var caja=el('div','comp-caja'), img=el('img'); img.src=url; img.alt='Imagen para compartir: '+o.hl;
+    var b=el(puede?'button':'a','comp-si',puede?'Compartir':'Descargar imagen');
+    if(puede){ b.type='button'; b.addEventListener('click',function(){ navigator.share({files:[file]}).catch(function(){}); }); }
+    else { b.href=url; b.download=nombre; }
+    var x=el('button','comp-no','Cerrar'); x.type='button'; x.addEventListener('click',cierra);
+    caja.appendChild(img); caja.appendChild(b); caja.appendChild(x); capa.appendChild(caja);
+    capa.addEventListener('click',function(ev){ if(ev.target===capa) cierra(); });
+    document.body.appendChild(capa); document.documentElement.style.overflow='hidden'; b.focus();
+  });
+}
+function pon(){
+  [].forEach.call(document.querySelectorAll('article.day section.story'),function(s){
+    if(s.querySelector(':scope > .comp')) return;
+    var d=s.querySelector(':scope > .dek'); if(!d) return;
+    var b=el('button','comp','Compartir'); b.type='button'; b.setAttribute('aria-label','Compartir esta noticia como imagen');
+    b.addEventListener('click',function(){ foco=b; abre(s); });
+    s.insertBefore(b,d.nextSibling);
+  });
+}
+var pend=false;
+new MutationObserver(function(){ if(pend) return; pend=true; setTimeout(function(){pend=false; pon();},100); }).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') cierra(); });
+pon();
+})();
+</script>
 </body></html>
