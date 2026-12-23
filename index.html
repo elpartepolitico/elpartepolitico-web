@@ -1,23 +1,8 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style></head><body>
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-54ieocPoNhrUiqkHXMEWbDa4BqVHBP3e8PD4r/vk5u4=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style></head><body>
 <title>El Parte Político</title>
 <meta name="description" content="Diario de política española explicado y contrastado. Sin opiniones. Redactado con IA.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,400&display=swap">
-<!--
-MANTENIMIENTO: esta página solo contiene el diseño y el cargador. NO se edita en las tareas diarias.
-manifest.json = lista de lo que se muestra · dias/AAAA-MM-DD.html = edición de la mañana ·
-dias/AAAA-MM-DD-noche.html = cambios de las 15:00 y las 21:00 (el cargador los etiqueta solo como Nuevo o
-Ampliado; la hora sale de data-hora="15:00" en el elemento (o en un hijo directo) y, si no la lleva, es 21:00; data-marca="rectificado|confirmado|nuevo|ampliado" fuerza la etiqueta.
-En la edición de la mañana, data-marca se etiqueta con 9:00) · especiales/*.html = especiales (Gobierno, el último). Sus accesos al inicio de la edición y los enlaces
-desde las noticias se generan solos con data-claves y data-enlace de cada especial: no se escriben en los días ·
-tools/pp.py y tools/plantilla.html = herramientas de la tarea.
-DISEÑO Y LEGIBILIDAD (rediseño del 9-12-2026): todos los colores salen de las variables de :root (claro y oscuro con contraste AA); no escribas colores fijos en los días. Los temas clave se subrayan solos: el cargador marca la primera aparición, en cada bloque de una noticia, de los temas de su .kick (la parte tras « · ») y de los nombres y fechas de su titular. También se puede marcar a mano con <mark class="k">tema</mark> (2-3 por noticia, sin tocar enlaces ni etiquetas). Letra y subrayado se ajustan desde los botones de la cabecera.
-ESPECIALES (fechas y «Lo último»; lo calcula el cargador, no se escribe a mano): en especiales/*.html, data-act="AAAA-MM-DD HH:MM" (hora de Madrid de la ejecución que toca la pieza)
- marca cuándo se cambió una pieza; data-dato="AAAA-MM-DD" es solo la fecha del último dato recogido; data-marca="nuevo|ampliado|rectificado|confirmado" da la etiqueta; data-nov="frase corta" mete la pieza en el panel
- «Lo último». Cada entrada de la cronología (.e-time, la más reciente se ve arriba aunque en el archivo vaya al final, justo antes de «Próximos pasos») sale sola en el panel con la fecha de su encabezado.
- Las listas ul[data-orden="fecha"] y ul.e-hl se ordenan solas por día (más reciente arriba) leyendo la fecha de data-dato o, si falta, de lo que hay antes de los dos puntos del li (por ejemplo «Ester Muñoz (PP, 4-12): …»).
- En el eyebrow de cada especial va la fecha y hora de la última revisión («información hasta el 8 de diciembre de 2026, 09:40»); el panel la lee de ahí (o de data-act en la etiqueta section). No hace falta tocar index.html.
--->
 <style>
 /* Concepto: periódico de lectura cómoda. Letra grande, contraste alto en claro y oscuro, estructura fija por noticia (qué ha pasado, qué significa, qué supone) y temas clave subrayados. */
 :root{
