@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iUCP76AHHD4yeOblTKARhGjEBe1E/+ho0mi0x7LTOV0=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-l5zRALL363iTJ29HYKt+xSPiDeMuJSSwTjRrJ7UffHo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XMoscoBLRuZE4s5iIFEUWVGHr/vek/3AGTxHOABHi6o=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-l5zRALL363iTJ29HYKt+xSPiDeMuJSSwTjRrJ7UffHo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .comp::before{content:"↗";font-size:14px}
 .comp:hover,.comp:focus-visible{opacity:1;text-decoration:underline}
 .comp-capa{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -1061,6 +1061,12 @@ function fallo(main,msg){ var p=document.createElement('p'); p.className='note';
 (function(){
   var main=document.getElementById('days');
   leer('manifest.json').then(JSON.parse).then(function(m){
+    // Hemeroteca: si el enlace apunta a una edicion que ya no esta en portada, se carga tambien
+    var h=/^#n-(\d{4}-\d{2}-\d{2})-/.exec(location.hash), a=m.archivo||{};
+    if(h&&m.dias.indexOf(h[1])<0&&(a.dias||[]).indexOf(h[1])>=0){
+      m.dias.push(h[1]);
+      if((a.noches||[]).indexOf(h[1])>=0) m.noches=(m.noches||[]).concat(h[1]);
+    }
     var rutas=m.dias.map(function(d){return 'dias/'+d+'.html';}).concat(m.especiales);
     return Promise.all(rutas.map(leer)).then(function(partes){
       main.innerHTML=partes.join('\n');
