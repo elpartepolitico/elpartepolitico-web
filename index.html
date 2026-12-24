@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-69uhu9kcBtGJtEsLnfhnzobMIWwQXAI7s+Xq1feRmks=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p/KTGJj8BLz2cwGu0qt7iDqd0gykfpU74jhk/Fk3Y74=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .comp::before{content:"↗";font-size:14px}
 .comp:hover,.comp:focus-visible{opacity:1;text-decoration:underline}
 .comp-capa{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -516,18 +516,52 @@ function tipar(art){
     l.setAttribute('data-k',/qu[eé] ha pasado/.test(t)?'pasado':/qu[eé] significa/.test(t)?'significa':/qu[eé] supone/.test(t)?'supone':'otro');
   });
 }
+// Lo clave: fechas y plazos, luego cifras que deciden. Las marcas puestas a mano (mark.k) van primero y cuentan.
+var CLAVE=[
+  '(?:(?:el )?(?:lunes|martes|miércoles|jueves|viernes|sábado|domingo) )?\\b\\d{1,2}(?:(?: y |-)\\d{1,2})? de (?:'+MESES_RE+')(?: de \\d{4})?',
+  '\\b(?:primera|segunda) quincena de (?:'+MESES_RE+')|\\b(?:finales|principios|mediados) de (?:'+MESES_RE+')',
+  '\\b(?:\\d+|dos|tres|cuatro|cinco|seis|diez|quince|veinte) (?:días|meses)\\b|\\b(?:un|dos) mes(?:es)?\\b|\\b48 horas\\b',
+  '\\b\\d+ (?:votos|escaños|síes|noes|abstenciones)\\b|mayoría absoluta',
+  '\\b\\d[\\d.,]*(?: millones(?: de euros)?| euros| ?%| ?€)'
+];
+function textosDe(cont){
+  var w=document.createTreeWalker(cont,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    if(!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+    for(var e=n.parentNode;e&&e!==cont.parentNode;e=e.parentNode){
+      if(/^(A|MARK|H3|H4|BUTTON)$/.test(e.tagName)||(e.classList&&(e.classList.contains('tag')||e.classList.contains('lab')||e.classList.contains('kick')||e.classList.contains('src')||e.classList.contains('n21')))) return NodeFilter.FILTER_REJECT;
+    }
+    return NodeFilter.FILTER_ACCEPT; }});
+  var out=[], n; while((n=w.nextNode())) out.push(n); return out;
+}
+// Estado del parrafo o punto donde cae el texto: nada en "Sin confirmar"; en "Declaración", solo fechas y plazos
+function estadoDe(n){ var p=n.parentNode.closest('li,p'); if(!p) return ''; return p.querySelector('.tag.t-s')?'s':p.querySelector('.tag.t-d')?'d':''; }
+function entreComillas(tx,i){ var x=tx.slice(0,i); return x.lastIndexOf('«')>x.lastIndexOf('»'); }
+function subrayar(cont,max,vistos){
+  var puestas=cont.querySelectorAll('mark.k').length;
+  CLAVE.forEach(function(patron,clase){
+    textosDe(cont).forEach(function(n){
+      var est=estadoDe(n); if(est==='s'||(est==='d'&&clase>2)) return;
+      var re=new RegExp(patron,'gi'), m;
+      while(puestas<max&&(m=re.exec(n.nodeValue))){
+        var k=m[0].toLowerCase(); if(vistos[k]||entreComillas(n.nodeValue,m.index)) continue;
+        vistos[k]=1;
+        var rest=n.splitText(m.index), fin=rest.splitText(m[0].length), mk=document.createElement('mark');
+        mk.className='k'; mk.textContent=rest.nodeValue; rest.parentNode.replaceChild(mk,rest); puestas++;
+        n=fin; re.lastIndex=0;
+      }
+    });
+  });
+}
 function resaltar(art){
   [].forEach.call(art.querySelectorAll('section.story'),function(s){
-    if(!s.querySelector(':scope > .hl')) return;
-    var ts=terminosDe(s); if(!ts.length) return;
-    var conts=[].slice.call(s.querySelectorAll(':scope > .dek, :scope > .blk'));
-    conts.forEach(function(c){
-      var puestas=c.querySelectorAll('mark.k').length;
-      for(var i=0;i<ts.length&&puestas<3;i++) if(marcarTema(c,ts[i])) puestas++;
+    var vistos={};
+    [].forEach.call(s.querySelectorAll(':scope > .dek, :scope > .blk'),function(c){
+      var lab=c.querySelector(':scope > .lab');
+      subrayar(c, c.classList.contains('dek')?1:(lab&&/pasado|otro/.test(lab.getAttribute('data-k')))?3:2, vistos);
     });
   });
   var lg=art.querySelector('.legend');
-  if(lg&&!lg.querySelector('mark.k')){ var sp=document.createElement('span'); sp.innerHTML='<mark class="k">Subrayado</mark> tema clave de la noticia'; lg.appendChild(sp); }
+  if(lg&&!lg.querySelector('mark.k')){ var sp=document.createElement('span'); sp.innerHTML='<mark class="k">Subrayado</mark> fechas, plazos y cifras clave'; lg.appendChild(sp); }
 }
 function ajustes(){
   var cont=document.getElementById('ajustes'); if(!cont) return;
@@ -546,7 +580,7 @@ function ajustes(){
     var b=document.createElement('button'); b.type='button'; b.textContent=d[1]; b.setAttribute('data-t',d[0]); b.setAttribute('aria-label',d[2]); if(d[3]) b.style.cssText=d[3];
     b.addEventListener('click',function(){ tam=d[0]; aplicar(); guardar(); }); g.appendChild(b);
   });
-  var bs=document.createElement('button'); bs.type='button'; bs.setAttribute('data-sub','1'); bs.textContent='Subrayar temas clave';
+  var bs=document.createElement('button'); bs.type='button'; bs.setAttribute('data-sub','1'); bs.textContent='Subrayar lo clave';
   bs.addEventListener('click',function(){ sub=sub==='0'?'1':'0'; aplicar(); guardar(); });
   cont.appendChild(g); cont.appendChild(bs); aplicar();
 }
@@ -1137,7 +1171,8 @@ body{font-family:var(--f-text);font-size:1.03125rem;line-height:1.68}
 .lab[data-k]::after{content:"";display:block;width:26px;height:4px;background:var(--acc);margin-top:8px}
 .blk:has(>.lab[data-k="supone"]){border-left-color:var(--acc)}
 .story{border-top-width:3px}
-mark.k{background:none;text-decoration-color:var(--acc);text-decoration-thickness:3px}
+mark.k{background:linear-gradient(transparent 55%,rgba(244,203,69,.45) 55%);text-decoration-color:var(--acc);text-decoration-thickness:3px}
+html[data-sub="0"] mark.k{background:none;text-decoration:none}
 /* Colores de estado, igual que en Instagram */
 .n21{color:#131211!important}.n21-confirmado{--m:#2DB874}.n21-ampliado{--m:#5B9BF5}.n21-rectificado{--m:#FF8B2E}.n21-nuevo{--m:#F4CB45}
 .tag{color:#131211;border-radius:3px;font-weight:700}
