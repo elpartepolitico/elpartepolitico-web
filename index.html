@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XMoscoBLRuZE4s5iIFEUWVGHr/vek/3AGTxHOABHi6o=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-69uhu9kcBtGJtEsLnfhnzobMIWwQXAI7s+Xq1feRmks=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .comp::before{content:"↗";font-size:14px}
 .comp:hover,.comp:focus-visible{opacity:1;text-decoration:underline}
 .comp-capa{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -414,7 +414,7 @@ p.n21fila{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px!important}
     <p class="note" id="cargando">Cargando la edición…</p>
   </main>
 
-  <footer><span><b>Redactado con IA · Contrastado con fuentes</b></span><span><a href="https://instagram.com/elpartepolitico">Instagram @elpartepolitico</a></span><details class="priv" style="flex-basis:100%;line-height:1.6"><summary style="cursor:pointer">Privacidad</summary><p>Esta web no usa cookies de seguimiento, publicidad ni analítica.</p><p>Tus ajustes (tema, tamaño de letra y lo que ya has visto) se guardan solo en tu navegador. Puedes borrarlos desde él cuando quieras.</p><p>La web está alojada en GitHub Pages. Al visitarla, GitHub registra tu dirección IP por motivos de seguridad. Más detalles en su <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement">declaración de privacidad</a>.</p><p>Contacto: mensaje a <a href="https://instagram.com/elpartepolitico">@elpartepolitico</a> en Instagram.</p></details></footer>
+  <footer><span><b>Redactado con IA · Contrastado con fuentes</b></span><span><a href="https://instagram.com/elpartepolitico">Instagram @elpartepolitico</a></span><details class="movil" style="flex-basis:100%;line-height:1.6"><summary style="cursor:pointer">Tenlo en tu móvil</summary><p>Deja un acceso directo en tu pantalla de inicio y ábrelo como una app.</p><p><b>iPhone:</b> abre elpartepolitico.es en Safari, toca Compartir (a veces está dentro de «···»), elige «Añadir a pantalla de inicio» y confirma con «Añadir».</p><p><b>Android:</b> ábrela en Chrome, toca el menú «⋮» y elige «Añadir a pantalla de inicio».</p></details><details class="priv" style="flex-basis:100%;line-height:1.6"><summary style="cursor:pointer">Privacidad</summary><p>Esta web no usa cookies de seguimiento, publicidad ni analítica.</p><p>Tus ajustes (tema, tamaño de letra y lo que ya has visto) se guardan solo en tu navegador. Puedes borrarlos desde él cuando quieras.</p><p>La web está alojada en GitHub Pages. Al visitarla, GitHub registra tu dirección IP por motivos de seguridad. Más detalles en su <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement">declaración de privacidad</a>.</p><p>Contacto: mensaje a <a href="https://instagram.com/elpartepolitico">@elpartepolitico</a> en Instagram.</p></details></footer>
 </div>
 
 <style>
@@ -1062,7 +1062,16 @@ function leer(u){ return fetch(u,{cache:'no-store'}).then(function(r){ if(!r.ok)
 function fallo(main,msg){ var p=document.createElement('p'); p.className='note'; p.textContent=msg; main.insertBefore(p,main.firstChild); }
 (function(){
   var main=document.getElementById('days');
-  leer('manifest.json').then(JSON.parse).then(function(m){
+  var visto=null, ultima=Date.now();
+  // Al volver a la web (acceso directo o segundo plano): si hay edicion nueva, se recarga
+  function mirar(){
+    if(document.hidden||visto===null||Date.now()-ultima<60000) return;
+    ultima=Date.now();
+    leer('manifest.json').then(function(t){ JSON.parse(t); if(t!==visto) location.reload(); }).catch(function(){});
+  }
+  document.addEventListener('visibilitychange',mirar);
+  window.addEventListener('pageshow',mirar);
+  leer('manifest.json').then(function(t){ visto=t; return JSON.parse(t); }).then(function(m){
     // Hemeroteca: si el enlace apunta a una edicion que ya no esta en portada, se carga tambien
     var h=/^#n-(\d{4}-\d{2}-\d{2})-/.exec(location.hash), a=m.archivo||{};
     if(h&&m.dias.indexOf(h[1])<0&&(a.dias||[]).indexOf(h[1])>=0){
