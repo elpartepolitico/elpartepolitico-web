@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2w6X/rVsGXTVD5XlmrTq2Vgk3AWQBXAEGO0NgvGyRmY=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ixKdWDtaAFfaUegMR/KE1+plnVYaYWP2F75yWQQ/q/Y=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="version" content="e2b37834534b"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .comp::before{content:"↗";font-size:14px}
 .comp:hover,.comp:focus-visible{opacity:1;text-decoration:underline}
 .comp-capa{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -1092,15 +1092,42 @@ function leer(u){ return fetch(u,{cache:'no-store'}).then(function(r){ if(!r.ok)
 function fallo(main,msg){ var p=document.createElement('p'); p.className='note'; p.textContent=msg; main.insertBefore(p,main.firstChild); }
 (function(){
   var main=document.getElementById('days');
-  var visto=null, ultima=Date.now();
-  // Al volver a la web (acceso directo o segundo plano): si hay edicion nueva, se recarga
-  function mirar(){
-    if(document.hidden||visto===null||Date.now()-ultima<60000) return;
-    ultima=Date.now();
-    leer('manifest.json').then(function(t){ JSON.parse(t); if(t!==visto) location.reload(); }).catch(function(){});
+  var visto=null, ultima=0, fuera=0, barra=null, luego='';
+  // Como app no hay "recargar": se comprueba sola si hay edicion nueva o cambios en la web (al volver y cada 3 minutos)
+  var meta=document.querySelector('meta[name="version"]'), version=meta?meta.getAttribute('content'):'';
+  // Con la web abierta solo se avisa, para no cortar la lectura; si se vuelve tras 10 minutos o mas, se recarga sola
+  function recargar(){ try{ sessionStorage.setItem('pp-pos',String(window.pageYOffset)); }catch(e){} location.reload(); }
+  function avisar(marca){
+    if(barra||luego===marca) return;
+    barra=document.createElement('div'); barra.id='aviso-nuevo'; barra.setAttribute('role','status');
+    barra.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#201E1B;color:#F3F0EB;border:1.5px solid #F4CB45;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);font:600 .9375rem var(--f-label)';
+    var t=document.createElement('span'); t.textContent='Hay actualizaciones'; t.style.flex='1';
+    var si=document.createElement('button'); si.type='button'; si.textContent='Recargar'; si.style.cssText='background:#F4CB45;color:#131211;border:0;border-radius:999px;padding:10px 16px;font:700 .9375rem var(--f-label);cursor:pointer';
+    var no=document.createElement('button'); no.type='button'; no.textContent='✕'; no.setAttribute('aria-label','Ahora no'); no.style.cssText='background:none;color:#F3F0EB;border:0;padding:10px;font:600 1rem var(--f-label);cursor:pointer';
+    si.addEventListener('click',recargar);
+    no.addEventListener('click',function(){ luego=marca; barra.remove(); barra=null; });
+    barra.appendChild(t); barra.appendChild(si); barra.appendChild(no); document.body.appendChild(barra);
   }
-  document.addEventListener('visibilitychange',mirar);
-  window.addEventListener('pageshow',mirar);
+  function volver(){
+    if(document.hidden){ if(!fuera) fuera=Date.now(); return; }
+    var mucho=fuera&&Date.now()-fuera>=600000; fuera=0; mirar(mucho);
+  }
+  function mirar(sola){
+    if(document.hidden||visto===null||(!sola&&Date.now()-ultima<30000)) return;
+    ultima=Date.now();
+    Promise.all([leer('manifest.json'),leer('index.html')]).then(function(r){
+      JSON.parse(r[0]);
+      var m=/name="version" content="(\w+)"/.exec(r[1]), nueva=m?m[1]:version;
+      if(r[0]===visto&&nueva===version) return;
+      var marca=nueva+':'+r[0].length+':'+r[0].slice(-90);
+      var hecha=null; try{ hecha=sessionStorage.getItem('pp-rec'); }catch(e){}
+      if(sola===true&&hecha!==marca){ try{ sessionStorage.setItem('pp-rec',marca); }catch(e){} recargar(); } else avisar(marca);
+    }).catch(function(){});
+  }
+  document.addEventListener('visibilitychange',volver);
+  window.addEventListener('pageshow',function(){ mirar(false); });
+  window.addEventListener('focus',function(){ mirar(false); });
+  setInterval(function(){ mirar(false); },180000);
   leer('manifest.json').then(function(t){ visto=t; return JSON.parse(t); }).then(function(m){
     // Hemeroteca: si el enlace apunta a una edicion que ya no esta en portada, se carga tambien
     var h=/^#n-(\d{4}-\d{2}-\d{2})-/.exec(location.hash), a=m.archivo||{};
@@ -1117,7 +1144,7 @@ function fallo(main,msg){ var p=document.createElement('p'); p.className='note';
         if(!art) return null;
         return leer('dias/'+d+'-noche.html').then(function(t){ aplicar(art,t,avisos); })
           .catch(function(){ fallo(art,'No se han podido cargar las actualizaciones del día.'); });
-      })).then(function(){ [].slice.call(main.querySelectorAll('article.day')).forEach(marcar); try{ especiales(); }catch(e){ console.error(e); } if(avisos.length) console.warn('Sin destino:',avisos); init(); });
+      })).then(function(){ [].slice.call(main.querySelectorAll('article.day')).forEach(marcar); try{ especiales(); }catch(e){ console.error(e); } if(avisos.length) console.warn('Sin destino:',avisos); init(); try{ var y=+sessionStorage.getItem('pp-pos'); sessionStorage.removeItem('pp-pos'); if(y) setTimeout(function(){ window.scrollTo(0,y); },150); }catch(e){} });
     });
   }).catch(function(e){ var c=document.getElementById('cargando'); if(c) c.textContent='No se ha podido cargar la edición. Recarga la página.'; console.error(e); });
 })();
