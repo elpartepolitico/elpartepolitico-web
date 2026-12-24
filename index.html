@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p/KTGJj8BLz2cwGu0qt7iDqd0gykfpU74jhk/Fk3Y74=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2w6X/rVsGXTVD5XlmrTq2Vgk3AWQBXAEGO0NgvGyRmY=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .comp::before{content:"↗";font-size:14px}
 .comp:hover,.comp:focus-visible{opacity:1;text-decoration:underline}
 .comp-capa{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -565,24 +565,20 @@ function resaltar(art){
 }
 function ajustes(){
   var cont=document.getElementById('ajustes'); if(!cont) return;
-  var root=document.documentElement, tam='n', sub='1';
-  try{ tam=localStorage.getItem('pp-tam')||'n'; sub=localStorage.getItem('pp-sub')||'1'; }catch(e){}
+  var root=document.documentElement, tam='n';
+  try{ tam=localStorage.getItem('pp-tam')||'n'; }catch(e){}
   function aplicar(){
     if(tam==='n') root.removeAttribute('data-tam'); else root.setAttribute('data-tam',tam);
-    root.setAttribute('data-sub',sub==='0'?'0':'1');
     [].forEach.call(cont.querySelectorAll('[data-t]'),function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-t')===tam?'true':'false'); });
-    var bs=cont.querySelector('[data-sub]'); if(bs) bs.setAttribute('aria-pressed',sub==='0'?'false':'true');
   }
-  function guardar(){ try{ localStorage.setItem('pp-tam',tam); localStorage.setItem('pp-sub',sub); }catch(e){} }
+  function guardar(){ try{ localStorage.setItem('pp-tam',tam); }catch(e){} }
   var g=document.createElement('span'); g.className='grupo'; g.setAttribute('role','group'); g.setAttribute('aria-label','Tamaño de letra');
   var et=document.createElement('span'); et.textContent='Letra'; g.appendChild(et);
   [['n','A','Letra normal',''],['g','A','Letra grande','font-size:1.125rem'],['xg','A','Letra muy grande','font-size:1.3125rem']].forEach(function(d){
     var b=document.createElement('button'); b.type='button'; b.textContent=d[1]; b.setAttribute('data-t',d[0]); b.setAttribute('aria-label',d[2]); if(d[3]) b.style.cssText=d[3];
     b.addEventListener('click',function(){ tam=d[0]; aplicar(); guardar(); }); g.appendChild(b);
   });
-  var bs=document.createElement('button'); bs.type='button'; bs.setAttribute('data-sub','1'); bs.textContent='Subrayar lo clave';
-  bs.addEventListener('click',function(){ sub=sub==='0'?'1':'0'; aplicar(); guardar(); });
-  cont.appendChild(g); cont.appendChild(bs); aplicar();
+  cont.appendChild(g); aplicar();
 }
 
 function init(){
