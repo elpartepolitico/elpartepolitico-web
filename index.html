@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cZ92lWEOeU9KcwUg4rgyQKYIRGa98Bg1/39JP+E9G1E=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k=' 'sha256-I1NyYOcfRnaXE7wXVUFglqAjsxfBEpA/MmU+Yx0L2Q4=' 'sha256-LPeo/d6KmCw+n6k8besSW0aP7LkPIT65rrE0VTe+XQk='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="version" content="c174ea96add0"><link rel="manifest" href="app.webmanifest">
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cZ92lWEOeU9KcwUg4rgyQKYIRGa98Bg1/39JP+E9G1E=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k=' 'sha256-2umhSJhA0oY1b0IcZI6HK2KL8LmUlSuhxEI7+CxRVp8=' 'sha256-LPeo/d6KmCw+n6k8besSW0aP7LkPIT65rrE0VTe+XQk='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="version" content="fa910e288297"><link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .comp::before{content:"↗";font-size:14px}
 .comp:hover,.comp:focus-visible{opacity:1;text-decoration:underline}
@@ -1529,29 +1529,47 @@ window.addEventListener('load',pon); setTimeout(pon,1500); setTimeout(pon,4000);
       barra=document.createElement('div'); barra.id='voz'; barra.setAttribute('role','group'); barra.setAttribute('aria-label','Lectura en voz alta');
       bPausa=boton('Pausa',function(){ pausa=!pausa; bPausa.textContent=pausa?'Seguir':'Pausa'; if(pausa){ turno++; v.cancel(); } else sigue(); });
       bRitmo=boton('Velocidad 1×',function(){ ritmo=ritmo===1?1.25:ritmo===1.25?1.5:ritmo===1.5?0.85:1; bRitmo.textContent='Velocidad '+String(ritmo).replace('.',',')+'×'; if(!pausa) sigue(); });
-      barra.appendChild(bPausa); barra.appendChild(boton('Saltar',function(){ var n=cola[i]&&cola[i].n; while(cola[i]&&cola[i].n===n) i++; pausa=false; bPausa.textContent='Pausa'; sigue(); })); barra.appendChild(bRitmo); barra.appendChild(boton('Cerrar',parar)); document.body.appendChild(barra);
+      barra.appendChild(bPausa); barra.appendChild(boton('Siguiente',function(){ var x=cola[i]||{}, n=x.s||x.n, c=x.s?'s':'n'; while(cola[i]&&cola[i][c]===n) i++; pausa=false; bPausa.textContent='Pausa'; sigue(); })); barra.appendChild(bRitmo); barra.appendChild(boton('Cerrar',parar)); document.body.appendChild(barra);
     }
     bPausa.textContent='Pausa'; sigue();
   }
-  function resumen(art){
-    cola=[];
+  var dia=null;
+  // Un solo boton: lee el dia entero, de arriba abajo
+  function todo(art){
+    cola=[]; dia=art;
     var d=art.querySelector('.dateline .dia'); if(d) trozos(d,'El Parte Político. ');
     [].forEach.call(art.querySelectorAll(':scope > ul.tits h3'),function(x){ trozos(x); });
     var n=art.querySelector(':scope > .nov21');
     if(n){ trozos(n.querySelector('.kick')); [].forEach.call(n.querySelectorAll('li a'),function(a){ var b=a.querySelector('b'); if(!b){ trozos(a); return; } var c=document.createElement('span'); c.textContent=b.textContent+'. '+a.textContent.slice(b.textContent.length); var k=cola.length; trozos(c); cola.slice(k).forEach(function(x){ x.n=a; }); }); }
+    [].forEach.call(art.querySelectorAll(':scope > section.story, :scope > .agenda'),function(x){
+      var k=x.querySelector(':scope > .kick'); if(k&&/^Glosario/i.test(k.textContent.trim())) return;
+      var desde=cola.length;
+      if(x.classList.contains('agenda')) [].forEach.call(x.querySelectorAll('h3, h4, li, p'),function(y){ if(!(y.parentNode.closest('li')&&x.contains(y.parentNode.closest('li')))) trozos(y); });
+      else noticia(x);
+      cola.slice(desde).forEach(function(y){ y.s=x; });
+    });
     empezar();
   }
+  // Con la lectura en marcha, tocar una noticia (o su titular) salta a ella
+  document.addEventListener('click',function(e){
+    if(!barra||!dia||!e.target.closest||!dia.contains(e.target)) return;
+    if(e.target.closest('button, summary, input, select')) return;
+    var a=e.target.closest('a'), li=e.target.closest('li[data-ir]'), destino=null;
+    var id=a&&(a.getAttribute('href')||'').charAt(0)==='#'?a.getAttribute('href').slice(1):(!a&&li?li.getAttribute('data-ir'):'');
+    if(a&&!id) id=a.getAttribute('data-go')||(li?li.getAttribute('data-ir'):'');
+    if(a&&!id) return;
+    destino=id?document.getElementById(id):e.target.closest('section.story, .agenda');
+    if(destino) destino=destino.closest('section.story, .agenda');
+    if(!destino) return;
+    for(var k=0;k<cola.length;k++) if(cola[k].s===destino){ i=k; pausa=false; bPausa.textContent='Pausa'; sigue(); return; }
+  });
   var css=document.createElement('style');
   css.textContent='.oir{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0;padding:10px 16px;min-height:44px;border:1.5px solid var(--hair);border-radius:999px;background:none;color:var(--ink);font:700 .9375rem var(--f-label);cursor:pointer}.leyendo{outline:2px solid #F4CB45;outline-offset:4px;border-radius:4px}#voz{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:210;max-width:520px;margin:0 auto;display:flex;justify-content:space-between;gap:6px;padding:8px;background:#201E1B;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.4)}#voz button{flex:1;min-height:44px;border:0;border-radius:10px;background:#2E2B27;color:#F3F0EB;font:700 .875rem var(--f-label);cursor:pointer}';
   document.head.appendChild(css);
   function poner(){
     [].forEach.call(document.querySelectorAll('article.day'),function(art){
       var dl=art.querySelector(':scope > .dateline.fch');
-      if(dl&&!dl.querySelector('.oir')){ var b=boton('▶ Escuchar el resumen',function(){ resumen(art); }); b.className='oir'; dl.appendChild(b); }
-      [].forEach.call(art.querySelectorAll('section.story'),function(s){
-        var d=s.querySelector(':scope > .dek'); if(!d||s.querySelector(':scope > .oir')) return;
-        var b=boton('▶ Escuchar esta noticia',function(){ cola=[]; noticia(s); empezar(); }); b.className='oir'; s.insertBefore(b,d.nextSibling);
-      });
+      if(dl&&!dl.querySelector('.oir')){ var b=boton('▶ Escuchar',function(){ todo(art); }); b.className='oir'; dl.appendChild(b); }
     });
   }
   var espera=0, m=document.getElementById('days');
