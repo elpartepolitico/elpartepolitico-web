@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cZ92lWEOeU9KcwUg4rgyQKYIRGa98Bg1/39JP+E9G1E=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k=' 'sha256-1TcKRvC0rCLsUOPv28QH1Dt7LPdj3d6OraiZ0K/uonw=' 'sha256-LPeo/d6KmCw+n6k8besSW0aP7LkPIT65rrE0VTe+XQk='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="version" content="108ad2c2046f"><link rel="manifest" href="app.webmanifest">
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUBo+N93kEE38jxjHhH+rhCWyjb4EInEYUy2arXBlAY=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k=' 'sha256-1TcKRvC0rCLsUOPv28QH1Dt7LPdj3d6OraiZ0K/uonw=' 'sha256-LPeo/d6KmCw+n6k8besSW0aP7LkPIT65rrE0VTe+XQk='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="version" content="6b73eaa4e99c"><link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .comp::before{content:"↗";font-size:14px}
 .comp:hover,.comp:focus-visible{opacity:1;text-decoration:underline}
@@ -561,11 +561,14 @@ function resaltar(art){
     var vistos={};
     [].forEach.call(s.querySelectorAll(':scope > .dek, :scope > .blk'),function(c){
       var lab=c.querySelector(':scope > .lab');
-      subrayar(c, c.classList.contains('dek')?1:(lab&&/pasado|otro/.test(lab.getAttribute('data-k')))?3:2, vistos);
+      var max=c.classList.contains('dek')?1:(lab&&/pasado|otro/.test(lab.getAttribute('data-k')))?3:2;
+      // si el Redactor ya marco el tema, solo se anade una fecha o cifra mas
+      var mano=c.querySelectorAll('mark.k').length; if(mano) max=mano+1;
+      subrayar(c, max, vistos);
     });
   });
   var lg=art.querySelector('.legend');
-  if(lg&&!lg.querySelector('mark.k')){ var sp=document.createElement('span'); sp.innerHTML='<mark class="k">Subrayado</mark> fechas, plazos y cifras clave'; lg.appendChild(sp); }
+  if(lg&&!lg.querySelector('mark.k')){ var sp=document.createElement('span'); sp.innerHTML='<mark class="k">Subrayado</mark> temas, fechas y cifras clave'; lg.appendChild(sp); }
 }
 function ajustes(){
   var cont=document.getElementById('ajustes'); if(!cont) return;
@@ -1231,7 +1234,7 @@ body{font-family:var(--f-text);font-size:1.03125rem;line-height:1.68}
 .lab[data-k]::after{content:"";display:block;width:26px;height:4px;background:var(--acc);margin-top:8px}
 .blk:has(>.lab[data-k="supone"]){border-left-color:var(--acc)}
 .story{border-top-width:3px}
-mark.k{background:linear-gradient(transparent 55%,rgba(244,203,69,.45) 55%);text-decoration-color:var(--acc);text-decoration-thickness:3px}
+mark.k{color:inherit;background:none;font-weight:600;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 html[data-sub="0"] mark.k{background:none;text-decoration:none}
 /* Colores de estado, igual que en Instagram */
 .n21{color:#131211!important}.n21-confirmado{--m:#2DB874}.n21-ampliado{--m:#5B9BF5}.n21-rectificado{--m:#FF8B2E}.n21-nuevo{--m:#F4CB45}
