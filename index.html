@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TdgPB2AGoQ2WqO34qXunEyyNzmEiU3TnR1LYsdPt1dM=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="version" content="f45d20231f9e"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Rh0MKwG+VLD/fkEl3/IsUDJzzU2dAoXLPMlNfymnCNw=' 'sha256-1gQZOk2g6WteZO9EpEunjsXG9Ru6Qi2erpRfAEQld98=' 'sha256-ctuU4TeiXBEDceIt4eG9adKiFOw7+p1acBEl4t8tt1k='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="version" content="b0645088df0a"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" sizes="32x32" href="icono-32.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}*{box-sizing:border-box}</style><style>.comp{display:inline-flex;align-items:center;gap:5px;margin:4px 0 12px;padding:4px 0;border:0;background:none;color:inherit;opacity:.7;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .comp::before{content:"↗";font-size:14px}
 .comp:hover,.comp:focus-visible{opacity:1;text-decoration:underline}
 .comp-capa{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -841,7 +841,7 @@ function init(){
     var li=art.querySelector('.tits > li[data-ir]'), b=art.querySelector('.banner');
     if(!li||!b) return;
     var ul=crear('ul','tits portada'); ul.setAttribute('data-chip','Portada');
-    li.insertBefore(crear('span','lbl','Lo de hoy'),li.firstChild);
+    li.insertBefore(crear('span','lbl','Portada'),li.firstChild);
     ul.appendChild(li); b.parentNode.replaceChild(ul,b);
     var ref=ul; [].slice.call(art.querySelectorAll(':scope > .accesos, :scope > .nov21')).forEach(function(x){ art.insertBefore(x,ref.nextSibling); ref=x; });
   });
